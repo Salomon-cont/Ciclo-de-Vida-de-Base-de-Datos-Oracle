@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<!-- saved from url=(0071)file:///C:/Users/Alumno/Downloads/oracle_db_lifecycle_presentation.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ciclo de Vida de Base de Datos Oracle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            width: 90%;
+            max-width: 1000px;
+            height: 80%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            display: none;
+            animation: slideIn 0.5s ease-out;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .slide h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 3px solid #e74c3c;
+            padding-bottom: 15px;
+        }
+
+        .slide h2 {
+            color: #e74c3c;
+            font-size: 2em;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .slide h3 {
+            color: #34495e;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            margin-top: 20px;
+        }
+
+        .slide p, .slide li {
+            font-size: 1.2em;
+            line-height: 1.6;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .slide ul {
+            padding-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .slide li {
+            margin-bottom: 10px;
+        }
+
+        .phase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .phase-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .phase-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .phase-card h4 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .lifecycle-diagram {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .lifecycle-step {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            margin: 10px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .lifecycle-step::after {
+            content: '→';
+            position: absolute;
+            right: -25px;
+            font-size: 1.5em;
+            color: #667eea;
+        }
+
+        .lifecycle-step:last-child::after {
+            display: none;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .benefit-item {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .oracle-logo {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .detailed-phase {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .detailed-phase h4 {
+            color: #2c3e50;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="oracle-logo">ORACLE</div>
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">11</span>
+    </div>
+
+    <div class="presentation-container">
+        <!-- Slide 1: Título -->
+        <div class="slide active">
+            <h1>Ciclo de Vida de Base de Datos</h1>
+            <h2>Ventas de Software Oracle</h2>
+            <div style="text-align: center; margin: 50px 0;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 20px; display: inline-block;">
+                    <h3>Gestión Integral del Proceso</h3>
+                    <p>Desde la venta hasta la implementación exitosa</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 50px;">
+                <p><strong>Objetivo:</strong> Garantizar implementaciones exitosas de Oracle Database mediante un proceso estructurado y metodológico</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Panorama General -->
+        <div class="slide">
+            <h1>Panorama General</h1>
+            <h3>6 Fases Principales del Ciclo de Vida</h3>
+            <div class="lifecycle-diagram">
+                <div class="lifecycle-step">1. Análisis</div>
+                <div class="lifecycle-step">2. Diseño</div>
+                <div class="lifecycle-step">3. Implementación</div>
+                <div class="lifecycle-step">4. Pruebas</div>
+                <div class="lifecycle-step">5. Despliegue</div>
+                <div class="lifecycle-step">6. Mantenimiento</div>
+            </div>
+            <div style="text-align: center; margin-top: 40px;">
+                <p><strong>Cada fase es crítica para el éxito del proyecto y la satisfacción del cliente</strong></p>
+            </div>
+        </div>
+
+        <!-- Slide 3: Fase 1 -->
+        <div class="slide">
+            <h1>FASE 1: Análisis de Requerimientos</h1>
+            <div class="detailed-phase">
+                <h4>🔍 Identificación y Evaluación</h4>
+                <ul>
+                    <li><strong>Necesidades del cliente:</strong> Análisis detallado de objetivos de negocio</li>
+                    <li><strong>Infraestructura actual:</strong> Evaluación de sistemas existentes</li>
+                    <li><strong>Volumen de datos:</strong> Estimación de capacidad requerida</li>
+                    <li><strong>Usuarios concurrentes:</strong> Dimensionamiento de accesos</li>
+                </ul>
+            </div>
+            <div class="detailed-phase">
+                <h4>📋 Definición del Proyecto</h4>
+                <ul>
+                    <li><strong>Alcance:</strong> Límites claros del proyecto</li>
+                    <li><strong>Cronograma:</strong> Tiempos de implementación</li>
+                    <li><strong>Recursos:</strong> Personal y hardware necesario</li>
+                    <li><strong>Productos Oracle:</strong> Selección de licencias adecuadas</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 4: Fase 2 -->
+        <div class="slide">
+            <h1>FASE 2: Diseño de Solución</h1>
+            <div class="detailed-phase">
+                <h4>🏗️ Arquitectura de Base de Datos</h4>
+                <ul>
+                    <li><strong>Modelado conceptual:</strong> Diagrama entidad-relación</li>
+                    <li><strong>Diseño lógico:</strong> Normalización y estructura de tablas</li>
+                    <li><strong>Diseño físico:</strong> Índices, particiones y almacenamiento</li>
+                    <li><strong>Alta disponibilidad:</strong> Cluster y replicación</li>
+                </ul>
+            </div>
+            <div class="detailed-phase">
+                <h4>🛡️ Seguridad y Rendimiento</h4>
+                <ul>
+                    <li><strong>Políticas de seguridad:</strong> Usuarios, roles y permisos</li>
+                    <li><strong>Estrategia de backup:</strong> Respaldos completos e incrementales</li>
+                    <li><strong>Optimización:</strong> Configuración de parámetros de rendimiento</li>
+                    <li><strong>Monitoreo:</strong> Herramientas de seguimiento y alertas</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 5: Fase 3 -->
+        <div class="slide">
+            <h1>FASE 3: Implementación</h1>
+            <div class="detailed-phase">
+                <h4>⚙️ Instalación y Configuración</h4>
+                <ul>
+                    <li><strong>Instalación Oracle:</strong> Database Server y herramientas cliente</li>
+                    <li><strong>Configuración inicial:</strong> Parámetros de sistema y red</li>
+                    <li><strong>Creación de BD:</strong> Tablespaces, esquemas y objetos</li>
+                    <li><strong>Usuarios y permisos:</strong> Implementación de seguridad</li>
+                </ul>
+            </div>
+            <div class="detailed-phase">
+                <h4>📦 Migración de Datos</h4>
+                <ul>
+                    <li><strong>Extracción:</strong> Datos desde sistemas legacy</li>
+                    <li><strong>Transformación:</strong> Limpieza y formato de datos</li>
+                    <li><strong>Carga:</strong> Importación a Oracle Database</li>
+                    <li><strong>Validación:</strong> Verificación de integridad</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 6: Fase 4 -->
+        <div class="slide">
+            <h1>FASE 4: Pruebas y Validación</h1>
+            <div class="detailed-phase">
+                <h4>🧪 Tipos de Pruebas</h4>
+                <ul>
+                    <li><strong>Funcionales:</strong> Verificación de funcionalidades básicas</li>
+                    <li><strong>Rendimiento:</strong> Pruebas de carga y stress</li>
+                    <li><strong>Seguridad:</strong> Penetration testing y vulnerabilidades</li>
+                    <li><strong>Integración:</strong> Conectividad con otros sistemas</li>
+                </ul>
+            </div>
+            <div class="detailed-phase">
+                <h4>✅ Criterios de Aceptación</h4>
+                <ul>
+                    <li><strong>Tiempo de respuesta:</strong> SLA definidos con el cliente</li>
+                    <li><strong>Disponibilidad:</strong> Uptime mínimo requerido</li>
+                    <li><strong>Capacidad:</strong> Usuarios concurrentes soportados</li>
+                    <li><strong>Recuperación:</strong> RTO y RPO cumplidos</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 7: Fase 5 -->
+        <div class="slide">
+            <h1>FASE 5: Despliegue</h1>
+            <div class="detailed-phase">
+                <h4>🚀 Puesta en Producción</h4>
+                <ul>
+                    <li><strong>Go-live planificado:</strong> Migración controlada a producción</li>
+                    <li><strong>Monitoreo activo:</strong> Supervisión durante las primeras horas</li>
+                    <li><strong>Rollback plan:</strong> Plan de contingencia listo</li>
+                    <li><strong>Comunicación:</strong> Notificación a stakeholders</li>
+                </ul>
+            </div>
+            <div class="detailed-phase">
+                <h4>👥 Transferencia de Conocimiento</h4>
+                <ul>
+                    <li><strong>Capacitación:</strong> Entrenamiento a usuarios finales</li>
+                    <li><strong>Documentación:</strong> Manuales técnicos y de usuario</li>
+                    <li><strong>Procedimientos:</strong> Guías de operación y mantenimiento</li>
+                    <li><strong>Contactos:</strong> Escalación de soporte técnico</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 8: Fase 6 -->
+        <div class="slide">
+            <h1>FASE 6: Mantenimiento</h1>
+            <div class="detailed-phase">
+                <h4>🔧 Operación Continua</h4>
+                <ul>
+                    <li><strong>Monitoreo 24/7:</strong> Supervisión proactiva del sistema</li>
+                    <li><strong>Respaldos automáticos:</strong> Ejecución y verificación diaria</li>
+                    <li><strong>Optimización:</strong> Ajustes de rendimiento periódicos</li>
+                    <li><strong>Gestión de espacio:</strong> Administración de almacenamiento</li>
+                </ul>
+            </div>
+            <div class="detailed-phase">
+                <h4>🔄 Actualizaciones y Soporte</h4>
+                <ul>
+                    <li><strong>Parches de seguridad:</strong> Aplicación trimestral de updates</li>
+                    <li><strong>Upgrades de versión:</strong> Migración a nuevas releases</li>
+                    <li><strong>Soporte Oracle:</strong> Gestión de casos y consultas</li>
+                    <li><strong>Renovación de licencias:</strong> Gestión contractual</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 9: Beneficios -->
+        <div class="slide">
+            <h1>Beneficios del Ciclo de Vida Estructurado</h1>
+            <div class="benefits-grid">
+                <div class="benefit-item">
+                    <h3>🎯 Reducción de Riesgos</h3>
+                    <p>Identificación temprana de problemas potenciales y mitigación proactiva de riesgos técnicos</p>
+                </div>
+                <div class="benefit-item">
+                    <h3>⭐ Control de Calidad</h3>
+                    <p>Validación exhaustiva en cada fase garantiza entregables de alta calidad</p>
+                </div>
+                <div class="benefit-item">
+                    <h3>💰 Gestión Eficiente</h3>
+                    <p>Optimización de recursos, tiempo y presupuesto mediante planificación detallada</p>
+                </div>
+                <div class="benefit-item">
+                    <h3>😊 Satisfacción del Cliente</h3>
+                    <p>Entregas a tiempo, dentro del presupuesto y cumpliendo expectativas</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 15px;">
+                <h3>ROI Comprobado</h3>
+                <p>Las implementaciones siguiendo este ciclo muestran un 85% de éxito y 40% menos tiempo de despliegue</p>
+            </div>
+        </div>
+
+        <!-- Slide 10: Herramientas Oracle -->
+        <div class="slide">
+            <h1>Herramientas Oracle Clave</h1>
+            <div class="phase-grid">
+                <div class="phase-card">
+                    <h4>Oracle Database 19c/21c</h4>
+                    <p>Motor de base de datos principal con características enterprise</p>
+                </div>
+                <div class="phase-card">
+                    <h4>Oracle Enterprise Manager</h4>
+                    <p>Herramienta de administración y monitoreo centralizado</p>
+                </div>
+                <div class="phase-card">
+                    <h4>Oracle Data Guard</h4>
+                    <p>Solución de alta disponibilidad y disaster recovery</p>
+                </div>
+                <div class="phase-card">
+                    <h4>Oracle GoldenGate</h4>
+                    <p>Replicación de datos en tiempo real</p>
+                </div>
+                <div class="phase-card">
+                    <h4>Oracle SQL Developer</h4>
+                    <p>IDE para desarrollo y administración</p>
+                </div>
+                <div class="phase-card">
+                    <h4>Oracle Cloud Infrastructure</h4>
+                    <p>Plataforma cloud para deployments modernos</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Conclusiones -->
+        <div class="slide">
+            <h1>Conclusiones</h1>
+            <div style="text-align: center; margin: 40px 0;">
+                <div style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); padding: 30px; border-radius: 20px; margin-bottom: 30px;">
+                    <h3>🏆 Proceso Estructurado = Éxito Garantizado</h3>
+                    <p>La metodología de ciclo de vida asegura implementaciones exitosas y predecibles</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); padding: 30px; border-radius: 20px; margin-bottom: 30px;">
+                    <h3>💼 Valor para el Negocio</h3>
+                    <p>Oracle Database proporciona la base tecnológica sólida para el crecimiento empresarial</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 20px;">
+                    <h3>🚀 ROI Medible</h3>
+                    <p>Retorno de inversión visible a través de mejor rendimiento, disponibilidad y reducción de costos operativos</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 50px;">
+                <h2>¡Gracias por su atención!</h2>
+                <p style="font-size: 1.1em; color: #e74c3c;"><strong>¿Preguntas?</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="prevBtn" onclick="changeSlide(-1)" disabled="">← Anterior</button>
+        <button class="btn" id="nextBtn" onclick="changeSlide(1)">Siguiente →</button>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = document.querySelectorAll('.slide').length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            
+            if (n > totalSlides) currentSlide = 1;
+            if (n < 1) currentSlide = totalSlides;
+            
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[currentSlide - 1].classList.add('active');
+            
+            document.getElementById('current-slide').textContent = currentSlide;
+            
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+        }
+
+        function changeSlide(n) {
+            currentSlide += n;
+            showSlide(currentSlide);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') changeSlide(-1);
+            if (event.key === 'ArrowRight') changeSlide(1);
+        });
+
+        // Initialize
+        showSlide(currentSlide);
+    </script>
+
+</body></html>
